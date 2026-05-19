@@ -1,0 +1,688 @@
+import { useState, useEffect } from 'react';
+import {
+  Phone,
+  Mail,
+  MapPin,
+  Menu,
+  X,
+  ChevronRight,
+  Award,
+  Shield,
+  Target,
+  Eye,
+  CheckCircle,
+  Building2,
+  Zap,
+  Wrench,
+  Droplets,
+  Flame,
+  Wind,
+  ArrowRight,
+  Globe,
+} from 'lucide-react';
+
+const companies = [
+  {
+    name: 'Al Sabiha Electromechanical Works',
+    license: '50430',
+    authority: 'Ras Al Khaimah Municipality',
+    issued: '20/03/2019',
+    address: 'P.O. Box No. 33592, Ras Al Khaimah, U.A.E.',
+    tel: '+971 7 235 5087',
+  },
+  {
+    name: 'Sahat Al Madina Electromechanical Equipment Installation & Maintenance SPS LLC',
+    license: '121961',
+    authority: 'DED Ajman Government',
+    issued: '04/01/2024',
+    address: 'Flat No. 105, Nakheel-2, Nakheel, Ajman',
+    tel: '',
+  },
+  {
+    name: 'Al Sabiha Cleaning Services',
+    license: '123916',
+    authority: 'DED Ajman Government',
+    issued: '01/05/2024',
+    address: 'Office No. 52, Masfout8, Ajman',
+    tel: '',
+  },
+  {
+    name: 'Izzat Al Madina Cleaning Services',
+    license: '',
+    authority: 'Hamariya Freezone',
+    issued: '',
+    address: 'Hamariya Freezone, UAE',
+    tel: '',
+  },
+];
+
+const ongoingProjects = [
+  { name: 'SEA LION GENERAL CONTRACTING L.L.C', plot: 'Plot No. 193', area: 'Abu Dhabi' },
+  { name: 'MAGNUM TECHNOLOGY CENTER FZE', plot: '', area: 'H.F.Z Phase 2' },
+  { name: 'ArcelorMittal DSTC FZE', plot: 'HJ-02,HJ-02A,HE-06,HE-07', area: 'H.F.Z Phase 1' },
+  { name: 'GULF VALVE CASTING SPECIALITIES FZE', plot: '', area: 'H.F.Z Phase 2' },
+  { name: 'Lamprell Energy Limited', plot: '', area: 'H.F.Z Phase 1' },
+  { name: 'TECHSHORE MIDDLE EAST FZE', plot: '', area: 'H.F.Z Phase 2' },
+  { name: 'SEALINE MARINE SERVICES FZE', plot: 'Plot No MB-23,24&25', area: 'H.F.Z Phase 2' },
+  { name: 'MIDAS METAL INDUSTRIES', plot: '', area: 'Umm Al Quwain' },
+  { name: 'STREAM ENVIRONMENT PROTECTION EQUIPMENT TRADING L.L.C', plot: '', area: 'Abu Dhabi' },
+  { name: 'RUNWAY STEEL CONTRACTING LLC', plot: '', area: 'Dubai' },
+  { name: 'ABS ENGINEERING FZE', plot: '', area: 'H.F.Z Phase 2' },
+  { name: 'Planet Blue Energy FZE', plot: '', area: 'H.F.Z Phase 2' },
+  { name: 'AL NAWRAS STEEL MIDDLE EAST FZC', plot: '', area: 'H.F.Z Phase 1' },
+  { name: 'TUSKER ENGINEERING FZC', plot: '4B-14,4B-15,4B-16', area: 'H.F.Z Phase 1' },
+];
+
+const completedProjects = [
+  { name: 'LAUSANNE STEEL CONSTRUCTIONS CONTRACTING CO. LLC', plot: '', area: 'Dubai' },
+  { name: 'STREAM GROUP SDN BHD ABU DHABI', plot: '', area: 'Abu Dhabi' },
+  { name: 'ES GLOBAL LOGISTICS LLC', plot: '', area: 'Ras Al Khaimah' },
+  { name: 'ES GLOBEL TECHANICAL LLC', plot: '', area: 'Ras Al Khaimah' },
+  { name: 'GRANKRAFT INDUSTRIES LLC', plot: '', area: 'H.F.Z Phase 1' },
+  { name: 'STEEL TEC INDUSTRIES MISK GROUP FZE', plot: '', area: 'H.F.Z Phase 1' },
+  { name: 'AL NAHDHA OVERSEAS CONTRACTING LLC', plot: '', area: 'Abu Dhabi' },
+];
+
+const services = [
+  {
+    icon: Zap,
+    title: 'Electrical Engineering',
+    desc: 'Power plants, generation & distribution networks, electrical installations, and fire alarm systems.',
+  },
+  {
+    icon: Wrench,
+    title: 'Mechanical Engineering',
+    desc: 'Industrial utilities, HVAC works, cold stores, and complete mechanical installations.',
+  },
+  {
+    icon: Flame,
+    title: 'Fire Fighting Systems',
+    desc: 'Design and installation of fire fighting and fire alarm systems for industrial and commercial facilities.',
+  },
+  {
+    icon: Wind,
+    title: 'HVAC Works',
+    desc: 'Heating, ventilation and air conditioning systems for industrial plants and commercial buildings.',
+  },
+  {
+    icon: Droplets,
+    title: 'Water Systems',
+    desc: 'Operation and maintenance of industrial water systems including extra low voltage systems.',
+  },
+  {
+    icon: Globe,
+    title: 'Cleaning Services',
+    desc: 'Professional cleaning services for industrial, commercial, and residential properties across UAE.',
+  },
+];
+
+const stats = [
+  { label: 'Years of Excellence', value: '6+' },
+  { label: 'Ongoing Projects', value: '14' },
+  { label: 'Completed Projects', value: '7+' },
+  { label: 'Group Companies', value: '4' },
+];
+
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeTab, setActiveTab] = useState<'ongoing' | 'completed'>('ongoing');
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    setMenuOpen(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-white font-sans">
+      {/* NAV */}
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled ? 'bg-white shadow-md' : 'bg-transparent'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <button onClick={() => scrollTo('hero')} className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center">
+              <Building2 className="w-5 h-5 text-white" />
+            </div>
+            <div className="text-left">
+              <div className={`font-bold text-sm leading-tight ${scrolled ? 'text-gray-900' : 'text-white'}`}>
+                AL SABIHA
+              </div>
+              <div className={`text-xs leading-tight ${scrolled ? 'text-gray-500' : 'text-gray-200'}`}>
+                Group of Companies
+              </div>
+            </div>
+          </button>
+
+          <div className="hidden md:flex items-center gap-8">
+            {['about', 'services', 'projects', 'companies', 'contact'].map((s) => (
+              <button
+                key={s}
+                onClick={() => scrollTo(s)}
+                className={`text-sm font-medium capitalize transition-colors ${
+                  scrolled ? 'text-gray-600 hover:text-red-600' : 'text-gray-100 hover:text-white'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+            <button
+              onClick={() => scrollTo('contact')}
+              className="bg-red-600 text-white text-sm font-semibold px-5 py-2 rounded-lg hover:bg-red-700 transition-colors"
+            >
+              Get In Touch
+            </button>
+          </div>
+
+          <button
+            className={`md:hidden ${scrolled ? 'text-gray-900' : 'text-white'}`}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+
+        {menuOpen && (
+          <div className="md:hidden bg-white border-t border-gray-100 shadow-lg">
+            {['about', 'services', 'projects', 'companies', 'contact'].map((s) => (
+              <button
+                key={s}
+                onClick={() => scrollTo(s)}
+                className="block w-full text-left px-6 py-3 text-gray-700 capitalize hover:bg-gray-50 hover:text-red-600 transition-colors"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      {/* HERO */}
+      <section
+        id="hero"
+        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+        style={{
+          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #7f1d1d 100%)',
+        }}
+      >
+        <div className="absolute inset-0 opacity-10">
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-6 py-32 text-center">
+          <div className="inline-flex items-center gap-2 bg-red-600/20 border border-red-500/30 text-red-300 text-sm px-4 py-2 rounded-full mb-8">
+            <Award className="w-4 h-4" />
+            ISO 14001:2015 Certified — Established 2019
+          </div>
+
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+            AL SABIHA
+            <br />
+            <span className="text-red-400">GROUP</span>
+          </h1>
+          <p className="text-xl md:text-2xl text-gray-300 mb-4 font-light">
+            of Companies
+          </p>
+          <p className="text-gray-400 text-lg max-w-2xl mx-auto mb-12 leading-relaxed">
+            One of the UAE's most trusted electromechanical engineering and contracting groups.
+            Delivering turnkey solutions across industrial, commercial, and infrastructure sectors.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button
+              onClick={() => scrollTo('services')}
+              className="bg-red-600 hover:bg-red-700 text-white font-semibold px-8 py-4 rounded-xl transition-all hover:scale-105 flex items-center gap-2 justify-center"
+            >
+              Our Services <ArrowRight className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => scrollTo('projects')}
+              className="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold px-8 py-4 rounded-xl transition-all hover:scale-105"
+            >
+              View Projects
+            </button>
+          </div>
+        </div>
+
+        <div className="absolute bottom-0 left-0 right-0 bg-white/5 backdrop-blur-sm border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+            {stats.map((s) => (
+              <div key={s.label} className="text-center">
+                <div className="text-3xl font-bold text-red-400">{s.value}</div>
+                <div className="text-gray-400 text-sm mt-1">{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section id="about" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div>
+              <span className="text-red-600 text-sm font-semibold uppercase tracking-widest">About Us</span>
+              <h2 className="text-4xl font-bold text-gray-900 mt-3 mb-6 leading-tight">
+                Building the UAE's Future,
+                <br />
+                One Project at a Time
+              </h2>
+              <p className="text-gray-600 leading-relaxed mb-6">
+                Al Sabiha Group of Companies was established in 2019 with a highly motivated team
+                of skilled technicians and support staff with long track records in the UAE. We have
+                built our reputation by introducing innovative state-of-the-art technologies in
+                concept, development, design, planning, scheduling and execution of projects.
+              </p>
+              <p className="text-gray-600 leading-relaxed mb-8">
+                We undertake diversified turnkey contracting projects with in-house capabilities for
+                specialized jobs in the field of Electro-Mechanical Engineering across industrial,
+                commercial, and sewerage sectors across the UAE and Gulf Region.
+              </p>
+
+              <div className="grid grid-cols-2 gap-4">
+                {[
+                  'Industrial Contracting',
+                  'Electromechanical Works',
+                  'Cleaning Services',
+                  'Turnkey Projects',
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-2 text-gray-700">
+                    <CheckCircle className="w-5 h-5 text-red-500 shrink-0" />
+                    <span className="text-sm">{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6">
+              {[
+                {
+                  icon: Eye,
+                  title: 'Our Vision',
+                  color: 'bg-blue-50 border-blue-200',
+                  iconColor: 'text-blue-600 bg-blue-100',
+                  content:
+                    'To be recognized as one of the best construction companies in the region — a key player and leader in construction across the UAE and Gulf Region.',
+                },
+                {
+                  icon: Target,
+                  title: 'Our Mission',
+                  color: 'bg-red-50 border-red-200',
+                  iconColor: 'text-red-600 bg-red-100',
+                  content:
+                    'Deliver high-quality, cost-effective works on schedule and enhance client satisfaction through continuous improvement in safety, quality, services, delivery, and environmental protection.',
+                },
+                {
+                  icon: Shield,
+                  title: 'Quality Policy',
+                  color: 'bg-green-50 border-green-200',
+                  iconColor: 'text-green-600 bg-green-100',
+                  content:
+                    'Committed to ISO 14001:2015 standards. Know client requirements, meet them at all times, do everything right the first time — and better the next.',
+                },
+              ].map((card) => (
+                <div key={card.title} className={`border rounded-xl p-6 ${card.color}`}>
+                  <div className="flex items-start gap-4">
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${card.iconColor}`}>
+                      <card.icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-gray-900 mb-2">{card.title}</h3>
+                      <p className="text-gray-600 text-sm leading-relaxed">{card.content}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SERVICES */}
+      <section id="services" className="py-24 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <span className="text-red-600 text-sm font-semibold uppercase tracking-widest">What We Do</span>
+            <h2 className="text-4xl font-bold text-gray-900 mt-3">Areas of Specialization</h2>
+            <p className="text-gray-500 mt-4 max-w-xl mx-auto">
+              Comprehensive electromechanical and maintenance solutions tailored to industrial,
+              commercial, and residential needs across the UAE.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {services.map((s) => (
+              <div
+                key={s.title}
+                className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group"
+              >
+                <div className="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mb-5 group-hover:bg-red-600 transition-colors">
+                  <s.icon className="w-6 h-6 text-red-600 group-hover:text-white transition-colors" />
+                </div>
+                <h3 className="font-bold text-gray-900 text-lg mb-3">{s.title}</h3>
+                <p className="text-gray-500 text-sm leading-relaxed">{s.desc}</p>
+                <div className="mt-5 flex items-center text-red-600 text-sm font-medium gap-1 group-hover:gap-2 transition-all">
+                  Learn more <ChevronRight className="w-4 h-4" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PROJECTS */}
+      <section id="projects" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <span className="text-red-600 text-sm font-semibold uppercase tracking-widest">Portfolio</span>
+            <h2 className="text-4xl font-bold text-gray-900 mt-3">Our Projects</h2>
+            <p className="text-gray-500 mt-4 max-w-xl mx-auto">
+              From Abu Dhabi to Dubai to Ras Al Khaimah — delivering excellence at every scale.
+            </p>
+          </div>
+
+          <div className="flex justify-center gap-2 mb-10">
+            {(['ongoing', 'completed'] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-6 py-3 rounded-xl font-semibold text-sm capitalize transition-all ${
+                  activeTab === tab
+                    ? 'bg-red-600 text-white shadow-lg shadow-red-200'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                {tab} Projects{' '}
+                <span className={`ml-2 text-xs px-2 py-0.5 rounded-full ${activeTab === tab ? 'bg-red-500' : 'bg-gray-300 text-gray-600'}`}>
+                  {tab === 'ongoing' ? ongoingProjects.length : completedProjects.length}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            {(activeTab === 'ongoing' ? ongoingProjects : completedProjects).map((p, i) => (
+              <div
+                key={i}
+                className="flex items-start gap-4 p-5 border border-gray-100 rounded-xl hover:border-red-200 hover:bg-red-50/30 transition-all group"
+              >
+                <div className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center shrink-0 text-red-600 font-bold text-sm group-hover:bg-red-600 group-hover:text-white transition-colors">
+                  {i + 1}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-gray-800 text-sm leading-snug">{p.name}</p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
+                    {p.plot && (
+                      <span className="text-xs text-gray-400">{p.plot}</span>
+                    )}
+                    <span className="text-xs text-red-500 font-medium">{p.area}</span>
+                  </div>
+                </div>
+                <div className={`shrink-0 w-2 h-2 rounded-full mt-2 ${activeTab === 'ongoing' ? 'bg-green-400' : 'bg-blue-400'}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* COMPANIES */}
+      <section id="companies" className="py-24 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <span className="text-red-600 text-sm font-semibold uppercase tracking-widest">Our Group</span>
+            <h2 className="text-4xl font-bold text-gray-900 mt-3">Group Companies</h2>
+            <p className="text-gray-500 mt-4 max-w-xl mx-auto">
+              Four specialized entities registered and licensed across the UAE to serve every client need.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {companies.map((c, i) => (
+              <div key={i} className="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                <div className="flex items-start gap-4 mb-6">
+                  <div className="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0">
+                    {i + 1}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 leading-snug">{c.name}</h3>
+                    <p className="text-gray-400 text-sm mt-1">{c.address}</p>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-100 pt-5 grid grid-cols-2 gap-4">
+                  {c.license && (
+                    <div>
+                      <p className="text-xs text-gray-400 mb-1">License No.</p>
+                      <p className="text-sm font-semibold text-gray-800">{c.license}</p>
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-xs text-gray-400 mb-1">Authority</p>
+                    <p className="text-sm font-semibold text-gray-800">{c.authority}</p>
+                  </div>
+                  {c.issued && (
+                    <div>
+                      <p className="text-xs text-gray-400 mb-1">Date of Issue</p>
+                      <p className="text-sm font-semibold text-gray-800">{c.issued}</p>
+                    </div>
+                  )}
+                  {c.tel && (
+                    <div>
+                      <p className="text-xs text-gray-400 mb-1">Tel</p>
+                      <p className="text-sm font-semibold text-gray-800">{c.tel}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA BANNER */}
+      <section className="py-20 bg-gradient-to-r from-gray-900 to-red-900 relative overflow-hidden">
+        <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
+          <h2 className="text-4xl font-bold text-white mb-4">Ready to Start Your Next Project?</h2>
+          <p className="text-gray-300 text-lg mb-10">
+            Partner with Al Sabiha Group for expert electromechanical solutions, delivered on time and within budget.
+          </p>
+          <button
+            onClick={() => scrollTo('contact')}
+            className="bg-red-600 hover:bg-red-700 text-white font-bold px-10 py-4 rounded-xl transition-all hover:scale-105 inline-flex items-center gap-2"
+          >
+            Contact Us Today <ArrowRight className="w-5 h-5" />
+          </button>
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="contact" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <span className="text-red-600 text-sm font-semibold uppercase tracking-widest">Get In Touch</span>
+            <h2 className="text-4xl font-bold text-gray-900 mt-3">Contact Us</h2>
+            <p className="text-gray-500 mt-4 max-w-xl mx-auto">
+              Reach out to discuss your next project or learn more about our services.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 mb-16">
+            {[
+              {
+                icon: Phone,
+                title: 'Phone',
+                lines: ['+971 7 235 5087', '+971 52 984 3100'],
+                color: 'bg-blue-50 text-blue-600',
+              },
+              {
+                icon: Mail,
+                title: 'Email',
+                lines: ['sabiha14064@gmail.com', 'www.alsabihaworks.com'],
+                color: 'bg-red-50 text-red-600',
+              },
+              {
+                icon: MapPin,
+                title: 'Address',
+                lines: ['P.O. Box 33592', 'Ras Al Khaimah, U.A.E.'],
+                color: 'bg-green-50 text-green-600',
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="text-center p-8 border border-gray-100 rounded-2xl hover:shadow-md transition-shadow"
+              >
+                <div className={`w-14 h-14 rounded-2xl ${item.color} flex items-center justify-center mx-auto mb-5`}>
+                  <item.icon className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-gray-900 mb-3">{item.title}</h3>
+                {item.lines.map((l) => (
+                  <p key={l} className="text-gray-500 text-sm">{l}</p>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-gray-50 rounded-2xl p-10 border border-gray-100">
+              <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center">Send Us a Message</h3>
+              <form
+                onSubmit={(e) => e.preventDefault()}
+                className="space-y-5"
+              >
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <input
+                      type="text"
+                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                      placeholder="Your name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                    <input
+                      type="email"
+                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                      placeholder="you@company.com"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Company / Organization</label>
+                  <input
+                    type="text"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                    placeholder="Your company name"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Service Required</label>
+                  <select className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-gray-600">
+                    <option value="">Select a service</option>
+                    <option>Electrical Engineering</option>
+                    <option>Mechanical Engineering</option>
+                    <option>HVAC Works</option>
+                    <option>Fire Fighting Systems</option>
+                    <option>Water Systems</option>
+                    <option>Cleaning Services</option>
+                    <option>Turnkey Project</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                  <textarea
+                    rows={4}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                    placeholder="Tell us about your project..."
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-4 rounded-xl transition-all hover:scale-[1.02] flex items-center justify-center gap-2"
+                >
+                  Send Message <ArrowRight className="w-5 h-5" />
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="bg-gray-900 text-gray-400 py-12">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid md:grid-cols-4 gap-10 pb-10 border-b border-gray-800">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center">
+                  <Building2 className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <div className="text-white font-bold">AL SABIHA</div>
+                  <div className="text-gray-400 text-xs">Group of Companies</div>
+                </div>
+              </div>
+              <p className="text-sm leading-relaxed max-w-sm">
+                One of UAE's best-developed and modernized contracting companies. Registered in
+                Hamariya Freezone with ISO 14001:2015 certification.
+              </p>
+              <div className="flex gap-3 mt-5">
+                <div className="bg-gray-800 px-3 py-1 rounded text-xs text-gray-400">ISO 14001:2015</div>
+                <div className="bg-gray-800 px-3 py-1 rounded text-xs text-gray-400">Est. 2019</div>
+                <div className="bg-gray-800 px-3 py-1 rounded text-xs text-gray-400">UAE Licensed</div>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-white font-semibold mb-4">Services</h4>
+              <ul className="space-y-2 text-sm">
+                {['Electrical Engineering', 'Mechanical Engineering', 'HVAC Works', 'Fire Fighting', 'Water Systems', 'Cleaning Services'].map((s) => (
+                  <li key={s} className="hover:text-red-400 cursor-pointer transition-colors">{s}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-semibold mb-4">Contact</h4>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-start gap-2">
+                  <Phone className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+                  <div>
+                    <div>+971 7 235 5087</div>
+                    <div>+971 52 984 3100</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 shrink-0 text-red-400" />
+                  <span>sabiha14064@gmail.com</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+                  <span>P.O. Box 33592, Ras Al Khaimah, U.A.E.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
+            <p>&copy; 2025 Al Sabiha Group of Companies. All rights reserved.</p>
+            <p className="text-gray-600">Director: Kumar Prakash — Specialization: Industrial Contracting & Maintenance</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
